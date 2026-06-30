@@ -1,0 +1,276 @@
+:root {
+  color-scheme: light;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  background: #f6f7f9;
+  color: #17202e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #f6f7f9;
+}
+
+.app-header {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  border-bottom: 0;
+  background: #ffffff;
+  -webkit-app-region: drag;
+}
+
+.app-brand {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 48px;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-app-region: drag;
+}
+
+.app-brand img {
+  width: 26px;
+  height: 32px;
+  display: block;
+  object-fit: contain;
+}
+
+.window-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+}
+
+.window-control {
+  height: 48px;
+  width: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #ffffff;
+  color: #17202e;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.window-control svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  pointer-events: none;
+  vertical-align: middle;
+}
+
+.window-small .icon-expand,
+.window-small.is-small-window .icon-compress {
+  display: none;
+}
+
+.window-small.is-small-window .icon-expand {
+  display: inline;
+}
+
+.window-close {
+  background: #d92d20;
+  color: #ffffff;
+}
+
+.window-settings.is-active {
+  background: #17202e;
+  color: #ffffff;
+}
+
+.window-control:hover {
+  background: #eef1f5;
+}
+
+.window-settings.is-active:hover {
+  background: #2f3a4a;
+}
+
+.window-close:hover {
+  background: #b42318;
+}
+
+.window-control:active {
+  transform: none;
+}
+
+.settings-page {
+  height: calc(100% - 48px);
+  overflow: auto;
+  background: #f6f7f9;
+  padding: 14px;
+}
+
+.settings-page[hidden] {
+  display: none;
+}
+
+.settings-panel {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.settings-heading {
+  margin: 0 0 10px;
+}
+
+.settings-heading h1 {
+  margin: 0;
+  color: #17202e;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+.setting-row {
+  min-height: 74px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 50px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #dde2ea;
+  cursor: pointer;
+}
+
+.setting-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.setting-title {
+  color: #17202e;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.setting-detail {
+  color: #667085;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.toggle-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.toggle-track {
+  width: 46px;
+  height: 26px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #cfd6e2;
+  border-radius: 999px;
+  background: #d8dee8;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
+}
+
+.toggle-thumb {
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  left: 2px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.28);
+  transition: transform 140ms ease;
+}
+
+.toggle-input:checked + .toggle-track {
+  border-color: #6d35e8;
+  background: #6d35e8;
+}
+
+.toggle-input:checked + .toggle-track .toggle-thumb {
+  transform: translateX(20px);
+}
+
+.toggle-input:focus-visible + .toggle-track {
+  outline: 2px solid #9b7af2;
+  outline-offset: 2px;
+}
+
+@media (max-width: 330px) {
+  .app-header {
+    padding: 0;
+  }
+
+  .app-brand {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+  }
+
+  .window-control {
+    height: 48px;
+    width: 48px;
+  }
+}
+
+@media (max-width: 150px) {
+  .app-header {
+    height: 20px;
+    border-bottom: 0;
+  }
+
+  .app-brand {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+  }
+
+  .app-brand img {
+    width: 12px;
+    height: 16px;
+  }
+
+  .window-control {
+    height: 20px;
+    width: 20px;
+    font-size: 12px;
+  }
+
+  .window-control svg {
+    width: 12px;
+    height: 12px;
+  }
+}

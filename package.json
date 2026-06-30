@@ -1,0 +1,45 @@
+{
+  "name": "ownphone",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop phone wrapper for Jobcakes phone.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node scripts/start-electron.js",
+    "check": "node --check scripts/start-electron.js && node --check src/main.js && node --check src/preload.js && node --check src/phone-preload.js && node --check src/renderer.js",
+    "build": "npm run icon && electron-builder --win",
+    "build:dir": "npm run icon && electron-builder --dir",
+    "icon": "node scripts/generate-icon.js"
+  },
+  "build": {
+    "appId": "com.jobcakes.ownphone",
+    "productName": "OwnPhone",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "src/assets/jobcakes.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "installerIcon": "src/assets/jobcakes.ico",
+      "uninstallerIcon": "src/assets/jobcakes.ico",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3",
+    "sharp": "^0.33.5"
+  }
+}

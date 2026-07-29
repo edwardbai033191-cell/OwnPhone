@@ -1,31 +1,9 @@
-# OwnPhone
+# Stealth Browser
 
-Small Electron desktop wrapper for the Jobcakes phone page.
+A compact Electron browser with tabbed browsing, bookmarks, basic text/Markdown editing, and Windows capture protection for the main app window.
 
-## Run
+## Scripts
 
-```powershell
-npm install
-npm start
-```
-
-## Check
-
-```powershell
-npm run check
-```
-
-## Build
-
-```powershell
-npm run build
-```
-
-The Windows installer and unpacked app are written to `dist`. The app icon uses
-`src/assets/jobcakes.ico`.
-
-## Current behavior
-
-- Opens `https://app.jobcakes.com/phone` in a persistent Electron session.
-- Shows the phone page under a small desktop header with reload and browser-open controls.
-- Keeps credentials out of source; sign in through the embedded Jobcakes page.
+- `npm start` starts the app.
+- `npm run check` validates the JavaScript entry files.
+- `npm run build` creates a Windows build.

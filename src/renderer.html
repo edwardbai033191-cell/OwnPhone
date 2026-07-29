@@ -3,99 +3,94 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OwnPhone</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <title>Stealth Browser</title>
+    <link rel="stylesheet" href="../node_modules/quill/dist/quill.snow.css" />
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header class="app-header">
-      <div class="app-brand" aria-label="Jobcakes phone">
-        <img src="./assets/jobcakes-logo.svg" alt="" />
-      </div>
-      <div class="window-controls">
-        <button id="settingsButton" class="window-control window-settings" type="button" title="Settings" aria-label="Settings">
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M9.67 4.14a2.34 2.34 0 0 1 4.66 0 2.34 2.34 0 0 0 3.32 1.91 2.34 2.34 0 0 1 2.33 4.03 2.34 2.34 0 0 0 0 3.84 2.34 2.34 0 0 1-2.33 4.03 2.34 2.34 0 0 0-3.32 1.91 2.34 2.34 0 0 1-4.66 0 2.34 2.34 0 0 0-3.32-1.91 2.34 2.34 0 0 1-2.33-4.03 2.34 2.34 0 0 0 0-3.84 2.34 2.34 0 0 1 2.33-4.03 2.34 2.34 0 0 0 3.32-1.91" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-        </button>
-        <button id="minimizeButton" class="window-control window-minimize" type="button" title="Minimize" aria-label="Minimize">
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M5 12h14" />
-          </svg>
-        </button>
-        <button id="smallButton" class="window-control window-small" type="button" title="Mini size" aria-label="Mini size">
-          <svg class="icon-compress" aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M9 3v6H3" />
-            <path d="M15 3v6h6" />
-            <path d="M9 21v-6H3" />
-            <path d="M15 21v-6h6" />
-          </svg>
-          <svg class="icon-expand" aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M3 9V3h6" />
-            <path d="M21 9V3h-6" />
-            <path d="M3 15v6h6" />
-            <path d="M21 15v6h-6" />
-          </svg>
-        </button>
-        <button id="closeButton" class="window-control window-close" type="button" title="Close window" aria-label="Close window">
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        </button>
-      </div>
-    </header>
-    <main id="settingsPage" class="settings-page" hidden>
-      <section class="settings-panel" aria-labelledby="settingsTitle">
-        <div class="settings-heading">
-          <h1 id="settingsTitle">Settings</h1>
+    <main class="browser-shell">
+      <section class="tab-strip" aria-label="Tabs">
+        <div class="tab-strip-start">
+          <div class="file-actions" aria-label="File actions">
+            <button id="newFileButton" class="strip-button" type="button" title="New text file" aria-label="New text file">
+              <i data-lucide="file-plus-2"></i>
+            </button>
+            <button id="openFileButton" class="strip-button" type="button" title="Open text or Markdown file" aria-label="Open text or Markdown file">
+              <i data-lucide="folder-open"></i>
+            </button>
+          </div>
+          <div id="favoritesBar" class="favorites-bar" aria-label="Favorites"></div>
         </div>
-
-        <label class="setting-row" for="restoreNormalSizeOnIncomingCall">
-          <span class="setting-copy">
-            <span class="setting-title">Restore size on incoming call</span>
-            <span class="setting-detail">Leave mini mode automatically when a call rings.</span>
-          </span>
-          <input id="restoreNormalSizeOnIncomingCall" class="toggle-input" type="checkbox" />
-          <span class="toggle-track" aria-hidden="true">
-            <span class="toggle-thumb"></span>
-          </span>
-        </label>
-
-        <label class="setting-row" for="showIncomingCallScreenBorder">
-          <span class="setting-copy">
-            <span class="setting-title">Show red screen alert</span>
-            <span class="setting-detail">Display the red border while an incoming call rings.</span>
-          </span>
-          <input id="showIncomingCallScreenBorder" class="toggle-input" type="checkbox" />
-          <span class="toggle-track" aria-hidden="true">
-            <span class="toggle-thumb"></span>
-          </span>
-        </label>
-
-        <label class="setting-row" for="repeatIncomingCallScreenAlert">
-          <span class="setting-copy">
-            <span class="setting-title">Repeat red screen alert</span>
-            <span class="setting-detail">Keep the red border flashing until the call stops ringing.</span>
-          </span>
-          <input id="repeatIncomingCallScreenAlert" class="toggle-input" type="checkbox" />
-          <span class="toggle-track" aria-hidden="true">
-            <span class="toggle-thumb"></span>
-          </span>
-        </label>
-
-        <label class="setting-row" for="alwaysOnTop">
-          <span class="setting-copy">
-            <span class="setting-title">Always on top</span>
-            <span class="setting-detail">Keep OwnPhone above other windows.</span>
-          </span>
-          <input id="alwaysOnTop" class="toggle-input" type="checkbox" />
-          <span class="toggle-track" aria-hidden="true">
-            <span class="toggle-thumb"></span>
-          </span>
-        </label>
+        <div class="tab-group">
+          <div id="tabs" class="tabs"></div>
+          <button id="newTabButton" class="icon-button new-tab-button" type="button" title="New tab" aria-label="New tab">
+            <i data-lucide="plus"></i>
+          </button>
+        </div>
+        <div class="window-controls" aria-label="Window controls">
+          <button id="minimizeButton" class="window-button" type="button" title="Minimize" aria-label="Minimize">
+            <i data-lucide="minus"></i>
+          </button>
+          <button id="closeButton" class="window-button close-button" type="button" title="Close" aria-label="Close">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
       </section>
+
+      <section class="toolbar" aria-label="Navigation">
+        <button id="reloadButton" class="icon-button" type="button" title="Reload" aria-label="Reload">
+          <i data-lucide="rotate-cw"></i>
+        </button>
+        <div id="editorToolbar" class="editor-url-toolbar" aria-label="Text editing">
+          <button class="editor-url-button markdown-only" data-editor-command="heading" type="button" title="Heading" aria-label="Heading">
+            <i data-lucide="heading-1"></i>
+          </button>
+          <button class="editor-url-button" data-editor-command="bold" type="button" title="Bold" aria-label="Bold">
+            <i data-lucide="bold"></i>
+          </button>
+          <button class="editor-url-button" data-editor-command="italic" type="button" title="Italic" aria-label="Italic">
+            <i data-lucide="italic"></i>
+          </button>
+          <button class="editor-url-button" data-editor-command="strike" type="button" title="Strikethrough" aria-label="Strikethrough">
+            <i data-lucide="strikethrough"></i>
+          </button>
+          <button class="editor-url-button markdown-only" data-editor-command="bulletList" type="button" title="Bullet list" aria-label="Bullet list">
+            <i data-lucide="list"></i>
+          </button>
+          <button class="editor-url-button markdown-only" data-editor-command="orderedList" type="button" title="Numbered list" aria-label="Numbered list">
+            <i data-lucide="list-ordered"></i>
+          </button>
+          <button class="editor-url-button markdown-only" data-editor-command="quote" type="button" title="Quote" aria-label="Quote">
+            <i data-lucide="quote"></i>
+          </button>
+          <button class="editor-url-button markdown-only" data-editor-command="link" type="button" title="Link" aria-label="Link">
+            <i data-lucide="link"></i>
+          </button>
+          <button class="editor-url-button markdown-only" data-editor-command="codeBlock" type="button" title="Code block" aria-label="Code block">
+            <i data-lucide="code-2"></i>
+          </button>
+        </div>
+        <form id="addressForm" class="address-form">
+          <span id="zoomBadge" class="zoom-badge" aria-label="Current zoom">100%</span>
+          <input
+            id="addressInput"
+            class="address-input"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Address and search"
+          />
+          <button id="favoriteButton" class="favorite-button" type="button" title="Add favorite" aria-label="Add favorite">
+            <i data-lucide="star"></i>
+          </button>
+        </form>
+      </section>
+
+      <section id="views" class="views" aria-label="Browser content"></section>
     </main>
-    <script src="./renderer.js"></script>
+    <script src="../node_modules/lucide/dist/umd/lucide.js"></script>
+    <script src="../node_modules/quill/dist/quill.js"></script>
+    <script src="../node_modules/markdown-it/dist/markdown-it.min.js"></script>
+    <script src="../node_modules/turndown/dist/turndown.js"></script>
+    <script src="renderer.js"></script>
   </body>
 </html>

@@ -1,15 +1,14 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('ownPhone', {
-  reloadPhone: () => ipcRenderer.invoke('reload-phone'),
-  openPhone: () => ipcRenderer.invoke('open-phone'),
-  getSettings: () => ipcRenderer.invoke('get-settings'),
-  updateSettings: (settings) => ipcRenderer.invoke('update-settings', settings),
-  setSettingsOpen: (isSettingsOpen) => ipcRenderer.invoke('set-settings-open', isSettingsOpen),
-  onSmallWindowState: (callback) => {
-    ipcRenderer.on('small-window-state', (_event, isSmallWindow) => callback(isSmallWindow));
+contextBridge.exposeInMainWorld('electronAPI', {
+  closeWindow: () => ipcRenderer.invoke('window:close'),
+  openTextFile: () => ipcRenderer.invoke('file:open-text'),
+  minimizeWindow: () => ipcRenderer.invoke('window:minimize'),
+  onMaximizedState: (callback) => {
+    ipcRenderer.on('window:maximized-state', (_event, isMaximized) => callback(isMaximized));
   },
-  minimizeWindow: () => ipcRenderer.invoke('minimize-window'),
-  smallWindow: () => ipcRenderer.invoke('small-window'),
-  closeWindow: () => ipcRenderer.invoke('close-window')
+  onOpenUrlInTab: (callback) => {
+    ipcRenderer.on('open-url-in-tab', (_event, url) => callback(url));
+  },
+  saveTextFile: (file) => ipcRenderer.invoke('file:save-text', file)
 });

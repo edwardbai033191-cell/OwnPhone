@@ -1,45 +1,35 @@
 {
-  "name": "ownphone",
+  "name": "electron-app",
   "version": "0.1.0",
   "private": true,
-  "description": "Desktop phone wrapper for Jobcakes phone.",
+  "description": "A compact Chromium-based desktop browser.",
   "main": "src/main.js",
   "scripts": {
-    "start": "node scripts/start-electron.js",
-    "check": "node --check scripts/start-electron.js && node --check src/main.js && node --check src/preload.js && node --check src/phone-preload.js && node --check src/renderer.js",
-    "build": "npm run icon && electron-builder --win",
-    "build:dir": "npm run icon && electron-builder --dir",
-    "icon": "node scripts/generate-icon.js"
+    "start": "electron .",
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/renderer.js && node --check src/webview-preload.js",
+    "build": "electron-builder --win",
+    "build:dir": "electron-builder --dir"
   },
   "build": {
-    "appId": "com.jobcakes.ownphone",
-    "productName": "OwnPhone",
+    "appId": "com.example.electronapp",
+    "productName": "Stealth Browser",
     "directories": {
       "output": "dist"
     },
     "files": [
       "src/**/*",
       "package.json"
-    ],
-    "win": {
-      "icon": "src/assets/jobcakes.ico",
-      "target": [
-        "nsis"
-      ]
-    },
-    "nsis": {
-      "installerIcon": "src/assets/jobcakes.ico",
-      "uninstallerIcon": "src/assets/jobcakes.ico",
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
-    }
+    ]
   },
   "devDependencies": {
-    "electron": "^31.7.7",
-    "electron-builder": "^24.13.3",
-    "sharp": "^0.33.5"
+    "electron": "^43.1.1",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "koffi": "^3.1.1",
+    "lucide": "^1.25.0",
+    "markdown-it": "^14.3.0",
+    "quill": "^2.0.3",
+    "turndown": "^7.2.4"
   }
 }

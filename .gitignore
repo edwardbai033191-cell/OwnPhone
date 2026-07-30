@@ -1,20 +1,34 @@
 # Dependencies
 node_modules/
 
-# Build outputs
+# Electron and build outputs
 dist/
 release/
 out/
+*.asar
+*.asar.unpacked/
 
-# Generated local build assets
+# Generated build metadata and caches
 build/
+.cache/
+.parcel-cache/
+.vite/
+coverage/
 
 # Logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+lerna-debug.log*
+
+# Runtime and local app data
+*.pid
+*.seed
+*.pid.lock
+window-state.json
 
 # Environment and local config
 .env
@@ -26,6 +40,8 @@ pnpm-debug.log*
 .idea/
 *.swp
 *.swo
+*.sublime-workspace
+*.sublime-project
 
 # OS files
 .DS_Store

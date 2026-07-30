@@ -1,4 +1,5 @@
 const { app, BrowserWindow, dialog, ipcMain, session, shell } = require('electron');
+const { execFileSync, spawn } = require('child_process');
 const fs = require('fs/promises');
 const path = require('path');
 
@@ -9,8 +10,54 @@ const WDA_EXCLUDEFROMCAPTURE = 0x00000011;
 const WDA_NONE = 0x00000000;
 const CAPTURE_PROTECTION_REAPPLY_MS = 750;
 const CAPTURE_PROTECTION_REAPPLY_COUNT = 6;
+const CAPTURE_PROTECTION_REFRESH_DELAY_MS = 120;
+const CAPTURE_PROTECTION_FORCE_MS = 10000;
 
 let windowProtectionApi;
+const captureProtectionTimers = new WeakMap();
+const continuousCaptureProtectionTimers = new WeakMap();
+
+app.disableHardwareAcceleration();
+
+const shouldStartApp = ensureRunningAsAdministrator();
+
+function ensureRunningAsAdministrator() {
+  if (process.platform !== 'win32') return true;
+  if (isRunningAsAdministrator()) return true;
+
+  relaunchAsAdministrator();
+  app.quit();
+  return false;
+}
+
+function isRunningAsAdministrator() {
+  try {
+    execFileSync('net', ['session'], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function relaunchAsAdministrator() {
+  const args = process.argv.slice(1).map(quotePowerShellString).join(', ');
+  const command = [
+    'Start-Process',
+    `-FilePath ${quotePowerShellString(process.execPath)}`,
+    args ? `-ArgumentList @(${args})` : '',
+    '-Verb RunAs'
+  ].filter(Boolean).join(' ');
+
+  spawn('powershell.exe', ['-NoProfile', '-Command', command], {
+    detached: true,
+    stdio: 'ignore',
+    windowsHide: true
+  }).unref();
+}
+
+function quotePowerShellString(value) {
+  return `'${String(value).replace(/'/g, "''")}'`;
+}
 
 async function createWindow() {
   const savedBounds = await loadWindowState();
@@ -19,8 +66,8 @@ async function createWindow() {
     height: savedBounds?.height || 820,
     x: savedBounds?.x,
     y: savedBounds?.y,
-    minWidth: 300,
-    minHeight: 220,
+    minWidth: 240,
+    minHeight: 240,
     frame: false,
     autoHideMenuBar: true,
     alwaysOnTop: true,
@@ -105,14 +152,29 @@ function configureBrowserSession(browserSession) {
 function startCaptureProtection(window) {
   protectWindowFromCapture(window);
 
-  window.on('show', () => protectWindowFromCapture(window));
-  window.on('focus', () => protectWindowFromCapture(window));
-  window.on('restore', () => protectWindowFromCapture(window));
+  window.on('show', () => scheduleCaptureProtection(window));
+  window.on('focus', () => scheduleCaptureProtection(window));
+  window.on('restore', () => scheduleCaptureProtection(window));
   window.webContents.on('did-finish-load', () => {
-    protectWindowFromCapture(window);
+    scheduleCaptureProtection(window);
     reapplyCaptureProtection(window);
   });
   window.once('ready-to-show', () => reapplyCaptureProtection(window));
+  startContinuousCaptureProtection(window);
+}
+
+function scheduleCaptureProtection(window, delay = CAPTURE_PROTECTION_REFRESH_DELAY_MS) {
+  if (!window || window.isDestroyed()) return;
+
+  const existingTimer = captureProtectionTimers.get(window);
+  if (existingTimer) clearTimeout(existingTimer);
+
+  const timer = setTimeout(() => {
+    captureProtectionTimers.delete(window);
+    protectWindowFromCapture(window);
+  }, delay);
+
+  captureProtectionTimers.set(window, timer);
 }
 
 function protectWindowFromCapture(window) {
@@ -127,7 +189,10 @@ function protectWindowFromCapture(window) {
       setWindowDisplayAffinity
     } = getWindowProtectionApi();
     const windowHandle = readNativeWindowHandle(window.getNativeWindowHandle());
-    makeWindowLayered(windowHandle);
+    if (window.captureProtectionLayeredHandle !== windowHandle) {
+      makeWindowLayered(windowHandle);
+      window.captureProtectionLayeredHandle = windowHandle;
+    }
 
     const applied = setWindowDisplayAffinity(windowHandle, WDA_EXCLUDEFROMCAPTURE);
     const affinity = getWindowDisplayAffinity(windowHandle);
@@ -151,6 +216,29 @@ function protectWindowFromCapture(window) {
     window.captureProtectionConfirmed = false;
     console.warn('Failed to apply WDA_EXCLUDEFROMCAPTURE:', error.message);
   }
+}
+
+function startContinuousCaptureProtection(window) {
+  if (continuousCaptureProtectionTimers.has(window)) return;
+
+  let isApplying = false;
+  const timer = setInterval(() => {
+    if (window.isDestroyed()) {
+      clearInterval(timer);
+      continuousCaptureProtectionTimers.delete(window);
+      return;
+    }
+
+    if (isApplying) return;
+    isApplying = true;
+    try {
+      protectWindowFromCapture(window);
+    } finally {
+      isApplying = false;
+    }
+  }, CAPTURE_PROTECTION_FORCE_MS);
+
+  continuousCaptureProtectionTimers.set(window, timer);
 }
 
 function reapplyCaptureProtection(window) {
@@ -208,8 +296,16 @@ function readNativeWindowHandle(handleBuffer) {
   return handleBuffer.readUInt32LE();
 }
 
-app.whenReady().then(async () => {
+if (shouldStartApp) app.whenReady().then(async () => {
   app.on('web-contents-created', (_event, contents) => {
+    contents.on('did-finish-load', () => {
+      scheduleCaptureProtection(BrowserWindow.fromWebContents(contents.hostWebContents || contents));
+    });
+
+    contents.on('did-frame-finish-load', () => {
+      scheduleCaptureProtection(BrowserWindow.fromWebContents(contents.hostWebContents || contents));
+    });
+
     contents.setWindowOpenHandler(({ url }) => {
       if (contents.getType() === 'webview') {
         contents.hostWebContents?.send('open-url-in-tab', url);
@@ -230,6 +326,10 @@ app.whenReady().then(async () => {
 
 ipcMain.handle('window:minimize', (event) => {
   BrowserWindow.fromWebContents(event.sender)?.minimize();
+});
+
+ipcMain.on('capture:refresh', (event) => {
+  scheduleCaptureProtection(BrowserWindow.fromWebContents(event.sender));
 });
 
 ipcMain.handle('window:close', (event) => {

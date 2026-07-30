@@ -634,6 +634,8 @@ closeButton.addEventListener('click', () => {
 
 window.addEventListener('resize', updateTabWidths);
 window.addEventListener('beforeunload', persistTabs);
+window.addEventListener('pointerdown', () => window.electronAPI?.refreshCaptureProtection(), true);
+window.addEventListener('keyup', () => window.electronAPI?.refreshCaptureProtection(), true);
 
 new ResizeObserver(updateTabWidths).observe(tabsElement.parentElement);
 

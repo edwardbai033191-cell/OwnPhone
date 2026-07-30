@@ -131,7 +131,7 @@ input {
   display: flex;
   flex: 1;
   min-width: 0;
-  overflow: hidden;
+  overflow: visible;
   padding-right: 6px;
 }
 
@@ -141,7 +141,7 @@ input {
   flex: 0 1 auto;
   gap: 0;
   min-width: 0;
-  overflow: hidden;
+  overflow: visible;
   -webkit-app-region: no-drag;
 }
 
@@ -816,14 +816,14 @@ input {
   .tab-group {
     flex: 1 1 100%;
     min-width: 0;
-    overflow: hidden;
+    overflow: visible;
     padding-right: 0;
   }
 
   .tabs {
     flex: 0 1 auto;
     min-width: 0;
-    overflow: hidden;
+    overflow: visible;
   }
 
   .tab {

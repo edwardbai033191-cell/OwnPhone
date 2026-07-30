@@ -16,6 +16,10 @@
     "directories": {
       "output": "dist"
     },
+    "win": {
+      "icon": "src/assets/stealthbrowser.ico",
+      "requestedExecutionLevel": "requireAdministrator"
+    },
     "files": [
       "src/**/*",
       "package.json"

@@ -10,5 +10,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onOpenUrlInTab: (callback) => {
     ipcRenderer.on('open-url-in-tab', (_event, url) => callback(url));
   },
+  refreshCaptureProtection: () => ipcRenderer.send('capture:refresh'),
   saveTextFile: (file) => ipcRenderer.invoke('file:save-text', file)
 });
